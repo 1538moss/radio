@@ -24,7 +24,11 @@ private val DarkColors = darkColorScheme(
     onBackground = Color.White,
     surface = MidnightSurface,
     onSurface = Color.White,
-    onSurfaceVariant = MidnightTextSecondary
+    surfaceVariant = MidnightSurfaceVariant,
+    onSurfaceVariant = MidnightTextSecondary,
+    surfaceTint = BrandPurple,
+    outline = MidnightSurfaceHighlight,
+    outlineVariant = MidnightTextTertiary
 )
 
 private val LightColors = lightColorScheme(
@@ -40,7 +44,11 @@ private val LightColors = lightColorScheme(
     onBackground = Color(0xFF1B1B24),
     surface = DaySurface,
     onSurface = Color(0xFF1B1B24),
-    onSurfaceVariant = DayTextSecondary
+    surfaceVariant = DaySurfaceVariant,
+    onSurfaceVariant = DayTextSecondary,
+    surfaceTint = BrandPurpleDeep,
+    outline = DaySurfaceHighlight,
+    outlineVariant = DayTextTertiary
 )
 
 @Composable

@@ -4,13 +4,15 @@ An Android app for browsing a grid of live radio stations and casting them to a 
 
 ## Features
 
-- Grid of tappable station buttons, each showing the station's logo, adaptive to screen width
+- Grid of tappable station cards, each showing the station's logo, adaptive to screen width
   (`NavigationRail` layout on wide screens/tablets)
 - Cast to any Chromecast-compatible device (Google Cast SDK)
-- Now Playing bar with live/buffering state
+- Modern, polished UI with refined color palette, typography and spacing
+- Premium station cards with subtle gradients, tinted shadows and pill-shaped status badges
+- Floating Now Playing bar with live/buffering state and an animated equalizer
+- Clean header with a soft background glow and the app version for telling debug installs apart
 - Graceful fallback when Google Play Services / Cast isn't available on the device
 - Material 3 UI in Jetpack Compose with dark/light theme and dynamic colors (Android 12+)
-- App version (name + build number) shown in the header, for telling debug installs apart
 
 ## Architecture
 

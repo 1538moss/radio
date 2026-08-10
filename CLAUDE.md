@@ -12,7 +12,7 @@ Implementér dependency injection med Hilt eller Koin
 🎨 UI & Design (Material 3)
 Sett opp dynamisk fargetema med Material You (material3-adaptive)
 
-Tilpass fargepaletten manuelt i Color.kt for å matche merkevaren
+Tilpass fargepaletten manuelt i Color.kt for å matche merkevaren, med surface-varianter for dybde
 
 Bruk Surface og Card for Material 3-typografi og elevation
 
@@ -20,11 +20,17 @@ Implementér adaptive layouts med NavigationRail for store skjermer
 
 Bruk AnimatedVisibility og AnimatedContent for myke overganger
 
-Legg til RoundedCornerShape(16.dp) på Card, Button og Overflater
+Bruk avrundede hjørner som passer til komponenten (f.eks. 24.dp på kort, 28.dp på flytende paneler, 18.dp på logo-fliser)
 
-Bruk Modifier.shadow() for subtile skygger
+Bruk Modifier.shadow() med fargete, myke skygger som matcher bakgrunnen og aksentfargen
 
 Implementér Dark Theme med egne fargeverdier
+
+Hold typografien restriktiv: maks 4 størrelser og 2–3 vekter, med klar hierarki
+
+Bruk 8-punkts rutenett for avstander (8, 12, 16, 24, 32, 48, 64, 80)
+
+Unngå grå/svarte skygger på fargede bakgrunner — match skyggefargen til bakgrunnen
 
 🧭 Navigering
 Bruk type-safe navigasjon med definerte ruter (sealed class/interface)

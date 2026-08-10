@@ -12,19 +12,23 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRail
@@ -41,8 +45,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
@@ -104,7 +109,6 @@ private fun RadioScreenContent(
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         containerColor = MaterialTheme.colorScheme.background,
-        // Toppen håndteres av headeren selv, slik at gradienten tegnes bak statuslinjen.
         contentWindowInsets = WindowInsets.safeDrawing.only(
             WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom
         ),
@@ -114,7 +118,6 @@ private fun RadioScreenContent(
                 enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
                 exit = slideOutVertically(targetOffsetY = { it }) + fadeOut()
             ) {
-                // Behold siste stasjon slik at innholdet ikke blir tomt under exit-animasjonen.
                 var displayedStation by remember { mutableStateOf(state.activeStation) }
                 if (state.activeStation != null) {
                     displayedStation = state.activeStation
@@ -129,9 +132,6 @@ private fun RadioScreenContent(
             }
         }
     ) { innerPadding ->
-        // Nettbrett/store skjermer får en NavigationRail ved siden av innholdet i stedet
-        // for at grid-et bare strekker seg utover — appen har foreløpig én destinasjon,
-        // men rail-en er koblet til den samme StationsRoute-navigasjonen som resten av appen.
         val useNavigationRail = LocalConfiguration.current.screenWidthDp >= 600
 
         if (useNavigationRail) {
@@ -186,10 +186,10 @@ private fun StationsColumn(
             onButtonCreated = onButtonCreated
         )
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 160.dp),
-            contentPadding = PaddingValues(12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            columns = GridCells.Adaptive(minSize = 156.dp),
+            contentPadding = PaddingValues(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
             modifier = Modifier.fillMaxSize()
         ) {
             items(state.stations, key = { it.streamUrl }) { station ->
@@ -210,41 +210,39 @@ private fun RadioHeader(
     onButtonCreated: (MediaRouteButton) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val gradient = Brush.linearGradient(
-        listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary)
-    )
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .background(gradient)
+            .background(MaterialTheme.colorScheme.background)
     ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_cast),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onPrimary,
+        // Myk, diffus bakgrunnsglød øverst til venstre for dybde.
+        val glowColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+        Box(
             modifier = Modifier
-                .size(90.dp)
-                .align(Alignment.BottomEnd)
-                .offset(x = 16.dp, y = 20.dp)
-                .alpha(0.14f)
+                .size(160.dp)
+                .align(Alignment.TopStart)
+                .offset(x = (-50).dp, y = (-60).dp)
+                .blur(64.dp)
+                .background(glowColor, CircleShape)
         )
+
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .statusBarsPadding()
-                .padding(start = 24.dp, end = 20.dp, top = 20.dp, bottom = 28.dp)
+                .padding(start = 24.dp, end = 20.dp, top = 16.dp, bottom = 12.dp)
         ) {
             Column(Modifier.weight(1f)) {
                 Text(
                     text = stringResource(R.string.app_name),
                     style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onPrimary
+                    color = MaterialTheme.colorScheme.onBackground
                 )
                 Text(
                     text = stringResource(R.string.app_subtitle),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f),
-                    modifier = Modifier.padding(top = 6.dp)
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 2.dp)
                 )
                 Text(
                     text = stringResource(
@@ -253,11 +251,10 @@ private fun RadioHeader(
                         BuildConfig.VERSION_CODE
                     ),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.6f),
-                    modifier = Modifier.padding(top = 4.dp)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                    modifier = Modifier.padding(top = 2.dp)
                 )
             }
-            // MediaRouteButton er en View — Cast SDK-et har ingen Compose-variant.
             if (castAvailable && !LocalInspectionMode.current) {
                 AndroidView(
                     factory = { viewContext ->
