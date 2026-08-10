@@ -1,7 +1,11 @@
 package com.svendsrud.castradio.model
 
+import androidx.compose.runtime.Immutable
 import com.svendsrud.castradio.R
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 
+@Immutable
 data class RadioStation(
     val name: String,
     val streamUrl: String,
@@ -11,7 +15,7 @@ data class RadioStation(
 )
 
 object StationRepository {
-    val stations = listOf(
+    val stations: ImmutableList<RadioStation> = persistentListOf(
         RadioStation("Solørradioen", "https://lyd.radioene.no/solor.mp3", accentColor = 0xFFFF7043, logoRes = R.drawable.logo_solorradioen),
         RadioStation("NRK MP3", "https://cdn0-47115-liveicecast0.dna.contentdelivery.net/mp3_mp3_h", accentColor = 0xFF42A5F5, logoRes = R.drawable.logo_nrk_mp3),
         RadioStation("NRK Sport", "https://cdn0-47115-liveicecast0.dna.contentdelivery.net/sport_mp3_h", accentColor = 0xFF66BB6A, logoRes = R.drawable.logo_nrk_sport),

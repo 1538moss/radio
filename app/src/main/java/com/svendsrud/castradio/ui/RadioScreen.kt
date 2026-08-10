@@ -27,6 +27,8 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -41,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
@@ -48,8 +51,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.mediarouter.app.MediaRouteButton
 import com.google.android.gms.cast.framework.CastButtonFactory
 import com.svendsrud.castradio.R
@@ -60,7 +63,7 @@ import com.svendsrud.castradio.ui.components.StationCard
 import com.svendsrud.castradio.ui.theme.CastRadioTheme
 
 @Composable
-fun RadioScreen(viewModel: RadioViewModel = viewModel()) {
+fun RadioScreen(viewModel: RadioViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     RadioScreenContent(
         state = state,
@@ -125,30 +128,76 @@ private fun RadioScreenContent(
             }
         }
     ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
-            RadioHeader(
-                castAvailable = state.castAvailable,
-                onButtonCreated = { mediaRouteButton = it }
-            )
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(2),
-                contentPadding = PaddingValues(12.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.fillMaxSize()
+        // Nettbrett/store skjermer får en NavigationRail ved siden av innholdet i stedet
+        // for at grid-et bare strekker seg utover — appen har foreløpig én destinasjon,
+        // men rail-en er koblet til den samme StationsRoute-navigasjonen som resten av appen.
+        val useNavigationRail = LocalConfiguration.current.screenWidthDp >= 600
+
+        if (useNavigationRail) {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
             ) {
-                items(state.stations, key = { it.streamUrl }) { station ->
-                    StationCard(
-                        station = station,
-                        isActive = station == state.activeStation,
-                        isBuffering = state.isBuffering,
-                        onClick = { onStationClick(station) }
+                NavigationRail {
+                    NavigationRailItem(
+                        selected = true,
+                        onClick = {},
+                        icon = {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_cast),
+                                contentDescription = null
+                            )
+                        },
+                        label = { Text(stringResource(R.string.app_name)) }
                     )
                 }
+                StationsColumn(
+                    state = state,
+                    onStationClick = onStationClick,
+                    onButtonCreated = { mediaRouteButton = it },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        } else {
+            StationsColumn(
+                state = state,
+                onStationClick = onStationClick,
+                onButtonCreated = { mediaRouteButton = it },
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            )
+        }
+    }
+}
+
+@Composable
+private fun StationsColumn(
+    state: RadioUiState,
+    onStationClick: (RadioStation) -> Unit,
+    onButtonCreated: (MediaRouteButton) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.fillMaxSize()) {
+        RadioHeader(
+            castAvailable = state.castAvailable,
+            onButtonCreated = onButtonCreated
+        )
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(minSize = 160.dp),
+            contentPadding = PaddingValues(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxSize()
+        ) {
+            items(state.stations, key = { it.streamUrl }) { station ->
+                StationCard(
+                    station = station,
+                    isActive = station == state.activeStation,
+                    isBuffering = state.isBuffering,
+                    onClick = { onStationClick(station) }
+                )
             }
         }
     }
