@@ -55,6 +55,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.mediarouter.app.MediaRouteButton
 import com.google.android.gms.cast.framework.CastButtonFactory
+import com.svendsrud.castradio.BuildConfig
 import com.svendsrud.castradio.R
 import com.svendsrud.castradio.model.RadioStation
 import com.svendsrud.castradio.model.StationRepository
@@ -244,6 +245,16 @@ private fun RadioHeader(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f),
                     modifier = Modifier.padding(top = 6.dp)
+                )
+                Text(
+                    text = stringResource(
+                        R.string.app_version,
+                        BuildConfig.VERSION_NAME,
+                        BuildConfig.VERSION_CODE
+                    ),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.6f),
+                    modifier = Modifier.padding(top = 4.dp)
                 )
             }
             // MediaRouteButton er en View — Cast SDK-et har ingen Compose-variant.

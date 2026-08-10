@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">K5 Radio-cast</string>
     <string name="app_subtitle">Velg en kanal og cast direkte til enheten din</string>
+    <string name="app_version">v%1$s (build %2$d)</string>
     <string name="cast_icon_description">Cast</string>
     <string name="live_label">Direkte</string>
     <string name="casting_label">Caster nå</string>

@@ -24,7 +24,7 @@ android {
         applicationId = "com.svendsrud.castradio"
         minSdk = 26
         targetSdk = 34
-        versionCode = 4
+        versionCode = 5
         versionName = "2.0"
     }
 
@@ -58,6 +58,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     testOptions {
